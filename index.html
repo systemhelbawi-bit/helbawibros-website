@@ -1222,10 +1222,12 @@
         function filterProducts() {
             renderProducts();
         }
+let currentModalGroup = null;
 
         function openModal(id) {
             const g = productGroups.find(group => group.id === id);
             if (!g) return;
+            currentModalGroup = g;
 
             const title = currentLang === 'ar' ? g.name_ar : g.name_en;
             document.getElementById('modal-img').src = g.img;
@@ -1235,20 +1237,46 @@
             document.getElementById('modal-count').textContent = `${g.items.length} ${translations[currentLang].itemsWord}`;
 
             const listContainer = document.getElementById('modal-items-list');
-            listContainer.innerHTML = g.items.map((item, index) => `
-                <div class="flex items-center justify-between bg-brand-clay/60 hover:bg-brand-clay px-3.5 py-2.5 rounded-lg text-sm transition-colors">
-                    <span class="font-semibold text-brand-dark"><span class="text-brand-gold font-bold ml-1.5">${index + 1}.</span> ${currentLang === 'ar' ? item.ar : item.en}</span>
-                    <span dir="ltr" class="text-xs font-bold bg-white text-brand-red border border-brand-red/20 px-2.5 py-1 rounded-md shrink-0">${item.weight}</span>
-                </div>
-            `).join('');
+            listContainer.innerHTML = g.items.map((item, index) => {
+                const itemName = currentLang === 'ar' ? item.ar : item.en;
+                return `
+                    <label class="flex items-center justify-between gap-2 bg-brand-clay/60 hover:bg-brand-clay px-3.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer select-none">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" value="${itemName} (${item.weight})" onchange="updateModalWhatsApp()" class="item-checkbox w-4 h-4 accent-brand-red rounded cursor-pointer shrink-0">
+                            <span class="font-semibold text-brand-dark"><span class="text-brand-gold font-bold ml-1">${index + 1}.</span> ${itemName}</span>
+                        </div>
+                        <span dir="ltr" class="text-xs font-bold bg-white text-brand-red border border-brand-red/20 px-2.5 py-1 rounded-md shrink-0">${item.weight}</span>
+                    </label>
+                `;
+            }).join('');
 
-            const waMsg = encodeURIComponent(`${currentLang === 'ar' ? 'مرحباً حلباوي إخوان، أود الاستفسار عن أصناف قسم:' : 'Hello Helbawi Bros, I would like to inquire about:'} ${title}`);
-            document.getElementById('modal-whatsapp-btn').href = `https://wa.me/9613220893?text=${waMsg}`;
-            document.getElementById('modal-wa-text').textContent = translations[currentLang].modalWaText;
             document.getElementById('modal-close-btn').textContent = translations[currentLang].modalClose;
+            updateModalWhatsApp();
 
             document.getElementById('product-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+        }
+
+        function updateModalWhatsApp() {
+            if (!currentModalGroup) return;
+            const title = currentLang === 'ar' ? currentModalGroup.name_ar : currentModalGroup.name_en;
+            const checked = Array.from(document.querySelectorAll('#modal-items-list .item-checkbox:checked')).map(cb => cb.value);
+
+            let msg = '';
+            if (checked.length > 0) {
+                const header = currentLang === 'ar'
+                    ? `مرحباً حلباوي إخوان، أود الاستفسار عن الأصناف التالية من قسم (${title}):`
+                    : `Hello Helbawi Bros, I would like to inquire about the following items from (${title}):`;
+                msg = `${header}\n- ${checked.join('\n- ')}`;
+                document.getElementById('modal-wa-text').textContent = currentLang === 'ar'
+                    ? `استفسر عن (${checked.length}) بالواتساب`
+                    : `Inquire (${checked.length}) on WhatsApp`;
+            } else {
+                msg = `${currentLang === 'ar' ? 'مرحباً حلباوي إخوان، أود الاستفسار عن أصناف قسم:' : 'Hello Helbawi Bros, I would like to inquire about:'} ${title}`;
+                document.getElementById('modal-wa-text').textContent = translations[currentLang].modalWaText;
+            }
+
+            document.getElementById('modal-whatsapp-btn').href = `https://wa.me/9613220893?text=${encodeURIComponent(msg)}`;
         }
 
         function closeModal() {
