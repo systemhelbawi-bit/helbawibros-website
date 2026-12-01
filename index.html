@@ -283,6 +283,8 @@
                                 <p id="call-loc-detail" class="text-gray-600 group-hover:text-brand-red underline decoration-gray-300 transition-colors">لبنان، بيروت - الشويفات، قرب محطة الريشاني</p>
                             </div>
                         </a>
+                    </div>
+                </div>
 
                 <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm" id="form-container">
                     <h3 id="form-title" class="text-xl font-bold text-brand-dark mb-6">طلب عرض أسعار جملة</h3>
@@ -406,7 +408,7 @@
                 heroBadge: 'في لبنان منذ ١٩٨٢ • أكثر من ٤٠ عاماً من الأصالة',
                 heroTitle: 'أجود أنواع الحبوب والبهارات',
                 heroSubtitle: 'منتوجاتنا دائماً في الطليعة',
-                heroDescription: 'شركة حلباوي إخوان اسم ظهر في العام ١٩٨٢ وتشكل باتحاد إخوة، فاختاروا طريق الاختصاص في إنتاج أجود أنواع الحبوب والبهارات المستوردة من شتى أنحاء العالم وتعبئتها تحت أحسن الشروط الصحية بعد تعقيمها وغربلتها وتنقيتها لتكون جاهزة للطبخ وعلى موائدكم بأعلى معايير النقاء.',
+                heroDescription: '«شركة حلباوي إخوان» اسمٌ برز عام ١٩٨٢ باتحاد إخوةٍ اختاروا التخصص في تقديم أجود أنواع الحبوب والبهارات المستوردة من شتى أنحاء العالم، وتعبئتها وفق أفضل الشروط الصحية بعد تنقيتها وغربلتها وتعقيمها؛ لتصل إلى موائدكم جاهزةً للطهي بأعلى معايير النقاء.',
                 heroPrimary: 'تصفح المنتجات',
                 heroSecondary: 'طلب أسعار الجملة',
                 aboutTitle: 'من نحن؟',
@@ -1222,7 +1224,8 @@
         function filterProducts() {
             renderProducts();
         }
-let currentModalGroup = null;
+
+        let currentModalGroup = null;
 
         function openModal(id) {
             const g = productGroups.find(group => group.id === id);
